@@ -1167,7 +1167,7 @@ def render_admin_orders(supabase_client=None):
     st.download_button(
         label="📥 Xuất Nhật ký đơn hàng (.CSV) làm minh chứng",
         data=csv_data,
-        file_name=f"Nhat_ky_don_hang_QueMinhNghiaHanh_{datetime.now().strftime('%Y%m%d')}.csv",
+        file_name=f"Nhat_ky_don_hang_AgriConnect_NghiaHanh.txt_{datetime.now().strftime('%Y%m%d')}.csv",
         mime="text/csv"
     )
 
@@ -1278,7 +1278,7 @@ with tab_admin:
                 st.download_button(
                     label="📥 Xuất Nhật ký đơn hàng (.CSV)",
                     data=csv_export,
-                    file_name=f"Nhat_ky_don_hang_QueMinhNghiaHanh_{datetime.now().strftime('%Y%m%d')}.csv",
+                    file_name=f"Nhat_ky_don_hang_AgriConnect_NghiaHanh.txt_{datetime.now().strftime('%Y%m%d')}.csv",
                     mime="text/csv"
                 )
             if not admin_orders:
