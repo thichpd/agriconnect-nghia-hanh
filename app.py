@@ -865,7 +865,7 @@ st.markdown("""
     <h1>
         <img src="data:image/jpeg;base64,__LOGO__"
              alt="Logo Quê Mình Nghĩa Hành">
-        AGRICONNECT NGHĨA HÀNH
+        AgriConnect Nghĩa Hành
     </h1>
     <h2>Nền tảng số hóa truy xuất nguồn gốc</h2>
     <h2>Kết nối tiêu thụ nông sản bản địa</h2>
