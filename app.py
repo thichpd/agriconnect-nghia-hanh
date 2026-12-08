@@ -1307,7 +1307,7 @@ with tab_admin:
         else:
             st.markdown("### Cấu hình thông tin cửa hàng")
             st.info("Thông tin nhạy cảm nên đặt trong Streamlit Secrets, không lưu trực tiếp vào mã nguồn.")
-            st.code("""STORE_NAME = "Quê Mình Nghĩa Hành"
+            st.code("""STORE_NAME = "AgriConnet Nghĩa Hành"
 APP_URL = "Địa chỉ web, dùng tạo mã QR"
 SELLER_PHONE = "Số điện thoại WhatsApp dạng quốc tế"
 BANK_NAME = "VietinBank"
