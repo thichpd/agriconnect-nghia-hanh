@@ -1,0 +1,6 @@
+streamlit==1.68.0
+pandas
+qrcode[pil]
+supabase
+google-genai
+tzdata
