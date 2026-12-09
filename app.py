@@ -504,6 +504,16 @@ def update(table, row_id, changes):
                             for r in read_local(table)])
 
 
+def delete_row(table, row_id):
+    """Xóa một bản ghi trong Supabase hoặc dữ liệu JSON cục bộ."""
+    db = supabase_client()
+    if db:
+        db.table(table).delete().eq("id", row_id).execute()
+    else:
+        rows = read_local(table)
+        write_local(table, [r for r in rows if r.get("id") != row_id])
+
+
 def remaining(lot, orders):
     used = sum(o["quantity"] for o in orders
                if o["lot_id"] == lot["id"] and o["status"] != "Đã hủy")
@@ -614,19 +624,139 @@ def preorder_page(lots, orders):
 
 # ---------------- QUẢN TRỊ ----------------
 def admin_farms(farms):
-    with st.form("farm", clear_on_submit=True):
-        name = st.text_input("Tên vườn *")
-        owner = st.text_input("Tên chủ vườn *")
-        area = st.text_input("Khu vực (thôn, xã) *")
-        consent = st.checkbox("Chủ vườn đã đồng ý công khai các thông tin này")
-        if st.form_submit_button("Thêm vườn"):
+    st.subheader("🌳 Quản lý thông tin nhà vườn")
+
+    # THÊM NHÀ VƯỜN
+    with st.expander("➕ Thêm nhà vườn mới", expanded=not farms):
+        with st.form("farm_add", clear_on_submit=True):
+            name = st.text_input("Tên vườn *")
+            owner = st.text_input("Tên chủ vườn *")
+            area = st.text_input("Khu vực (thôn, xã) *")
+            consent = st.checkbox(
+                "Chủ vườn đã đồng ý công khai các thông tin này"
+            )
+            submitted = st.form_submit_button("Thêm vườn")
+
+        if submitted:
             if name.strip() and owner.strip() and area.strip() and consent:
-                insert("farms", {"id": new_id("VUON"), "name": name.strip(),
-                                 "owner": owner.strip(), "area": area.strip()})
+                try:
+                    insert("farms", {
+                        "id": new_id("VUON"),
+                        "name": name.strip(),
+                        "owner": owner.strip(),
+                        "area": area.strip()
+                    })
+                    st.success("Đã thêm nhà vườn thành công!")
+                    st.rerun()
+                except Exception as e:
+                    st.error(f"Không thể thêm nhà vườn: {e}")
+            else:
+                st.error("Cần nhập đủ thông tin và sự đồng ý của chủ vườn.")
+
+    st.markdown("### 📋 Danh sách nhà vườn")
+    if not farms:
+        st.info("Chưa có thông tin nhà vườn.")
+        return
+
+    # FORM CHỈNH SỬA NHÀ VƯỜN ĐƯỢC CHỌN
+    editing_id = st.session_state.get("editing_farm_id")
+    if editing_id:
+        farm = next((f for f in farms if f.get("id") == editing_id), None)
+        if farm:
+            st.info(f"✏️ Đang chỉnh sửa: {farm.get('name', '')}")
+            with st.form(f"edit_farm_{editing_id}"):
+                edit_name = st.text_input(
+                    "Tên vườn *", value=farm.get("name", "")
+                )
+                edit_owner = st.text_input(
+                    "Tên chủ vườn *", value=farm.get("owner", "")
+                )
+                edit_area = st.text_input(
+                    "Khu vực (thôn, xã) *", value=farm.get("area", "")
+                )
+                col1, col2 = st.columns(2)
+                save = col1.form_submit_button("💾 Lưu thay đổi", type="primary")
+                cancel = col2.form_submit_button("Hủy")
+
+            if save:
+                if edit_name.strip() and edit_owner.strip() and edit_area.strip():
+                    try:
+                        update("farms", editing_id, {
+                            "name": edit_name.strip(),
+                            "owner": edit_owner.strip(),
+                            "area": edit_area.strip()
+                        })
+                        st.session_state.pop("editing_farm_id", None)
+                        st.success("Đã cập nhật thông tin nhà vườn!")
+                        st.rerun()
+                    except Exception as e:
+                        st.error(f"Lỗi cập nhật nhà vườn: {e}")
+                else:
+                    st.error("Vui lòng nhập đầy đủ thông tin.")
+
+            if cancel:
+                st.session_state.pop("editing_farm_id", None)
                 st.rerun()
-            st.error("Cần đủ thông tin và sự đồng ý của chủ vườn.")
-    if farms:
-        st.dataframe(pd.DataFrame(farms), hide_index=True)
+        else:
+            st.session_state.pop("editing_farm_id", None)
+
+    # BẢNG NHÀ VƯỜN KÈM NÚT SỬA / XÓA
+    header = st.columns([2, 3, 2, 2, 0.7, 0.7])
+    headings = ["Mã vườn", "Tên vườn", "Chủ vườn", "Khu vực", "Sửa", "Xóa"]
+    for col, heading in zip(header, headings):
+        col.markdown(f"**{heading}**")
+    st.divider()
+
+    for farm in farms:
+        fid = farm["id"]
+        cols = st.columns([2, 3, 2, 2, 0.7, 0.7])
+        cols[0].write(fid)
+        cols[1].write(farm.get("name", ""))
+        cols[2].write(farm.get("owner", ""))
+        cols[3].write(farm.get("area", ""))
+
+        if cols[4].button("✏️", key=f"edit_farm_btn_{fid}", help="Sửa nhà vườn"):
+            st.session_state.editing_farm_id = fid
+            st.rerun()
+
+        if cols[5].button("🗑️", key=f"delete_farm_btn_{fid}", help="Xóa nhà vườn"):
+            st.session_state.confirm_delete_farm = fid
+            st.rerun()
+
+        # XÁC NHẬN XÓA VÀ KIỂM TRA LÔ LIÊN KẾT
+        if st.session_state.get("confirm_delete_farm") == fid:
+            st.warning(
+                f"Bạn có chắc chắn muốn xóa nhà vườn '{farm.get('name', '')}'?"
+            )
+            confirm_cols = st.columns(2)
+            if confirm_cols[0].button(
+                "Đồng ý xóa", key=f"confirm_delete_farm_{fid}", type="primary"
+            ):
+                try:
+                    related_lots = [
+                        lot for lot in load("lots")
+                        if lot.get("farm_id") == fid
+                    ]
+                    if related_lots:
+                        st.error(
+                            "Không thể xóa nhà vườn vì đang có lô nông sản liên kết. "
+                            "Hãy xử lý các lô này trước để tránh mất liên kết truy xuất."
+                        )
+                    else:
+                        delete_row("farms", fid)
+                        st.session_state.pop("confirm_delete_farm", None)
+                        st.success("Đã xóa nhà vườn thành công!")
+                        st.rerun()
+                except Exception as e:
+                    st.error(f"Không thể xóa nhà vườn: {e}")
+
+            if confirm_cols[1].button(
+                "Hủy xóa", key=f"cancel_delete_farm_{fid}"
+            ):
+                st.session_state.pop("confirm_delete_farm", None)
+                st.rerun()
+
+        st.divider()
 
 
 def admin_lots(farms, lots):
@@ -865,7 +995,7 @@ st.markdown("""
     <h1>
         <img src="data:image/jpeg;base64,__LOGO__"
              alt="Logo Quê Mình Nghĩa Hành">
-        AgriConnect Nghĩa Hành
+        AGRICONNECT NGHĨA HÀNH
     </h1>
     <h2>Nền tảng số hóa truy xuất nguồn gốc</h2>
     <h2>Kết nối tiêu thụ nông sản bản địa</h2>
@@ -1167,7 +1297,7 @@ def render_admin_orders(supabase_client=None):
     st.download_button(
         label="📥 Xuất Nhật ký đơn hàng (.CSV) làm minh chứng",
         data=csv_data,
-        file_name=f"Nhat_ky_don_hang_AgriConnect_NghiaHanh.xlsx_{datetime.now().strftime('%Y%m%d')}.csv",
+        file_name=f"Nhat_ky_don_hang_QueMinhNghiaHanh_{datetime.now().strftime('%Y%m%d')}.csv",
         mime="text/csv"
     )
 
@@ -1278,7 +1408,7 @@ with tab_admin:
                 st.download_button(
                     label="📥 Xuất Nhật ký đơn hàng (.CSV)",
                     data=csv_export,
-                    file_name=f"Nhat_ky_don_hang_AgriConnect_NghiaHanh.xlsx_{datetime.now().strftime('%Y%m%d')}.csv",
+                    file_name=f"Nhat_ky_don_hang_QueMinhNghiaHanh_{datetime.now().strftime('%Y%m%d')}.csv",
                     mime="text/csv"
                 )
             if not admin_orders:
@@ -1307,7 +1437,7 @@ with tab_admin:
         else:
             st.markdown("### Cấu hình thông tin cửa hàng")
             st.info("Thông tin nhạy cảm nên đặt trong Streamlit Secrets, không lưu trực tiếp vào mã nguồn.")
-            st.code("""STORE_NAME = "AgriConnet Nghĩa Hành"
+            st.code("""STORE_NAME = "Quê Mình Nghĩa Hành"
 APP_URL = "Địa chỉ web, dùng tạo mã QR"
 SELLER_PHONE = "Số điện thoại WhatsApp dạng quốc tế"
 BANK_NAME = "VietinBank"
