@@ -1065,7 +1065,10 @@ with st.sidebar:
     )
     st.write(f"☎️ {seller_phone or '0773570637'}")
     if contact_email:
-        st.markdown(f"📧 [Email liên hệ](mailto:{contact_email})")
+        st.markdown(
+        f"📧 [Email: {contact_email}]"
+        f"(https://mail.google.com/mail/?view=cm&to={contact_email})"
+        )
     st.markdown(f"🌐 [Website AgriConnect]({website})")
     st.divider()
     st.caption("Kết nối nhà vườn – Lan tỏa nông sản quê hương.")
