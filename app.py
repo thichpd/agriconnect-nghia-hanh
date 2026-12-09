@@ -1240,7 +1240,7 @@ with tab_about:
     st.write("**Điểm mới đề xuất:** mỗi lô có mã QR dẫn đến định danh vườn và nhật ký "
              "canh tác; khách đăng ký đặt trước theo lô, trước ngày thu hoạch.")
     st.write("**Nhóm thực hiện:** Trần Thị Mỹ Huyền (nhóm trưởng, lớp 12C11) cùng nhóm "
-             "Lê Thị Mến(11B12)và Trần Thị Mỹ Hằng(10A18). **GVHD:** Phạm Đình Thích.")
+             "Lê Thị Mến(11B12)và Trần Thị Mỹ Hằng(10A18). **GVHD:** Ths.Phạm Đình Thích.")
     st.subheader("Khởi nghiệp từ sản phẩm quê hương")
     st.write("Nền tảng số giới thiệu nông sản, đặc sản địa phương và kết nối khách hàng với người sản xuất.")
     st.write("Nhóm sản phẩm: trái cây nhà vườn, bánh tráng quê, nông sản chế biến và giỏ quà đặc sản.")
