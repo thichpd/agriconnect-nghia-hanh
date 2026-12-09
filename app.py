@@ -50,15 +50,8 @@ def safe_write_json(path, data):
     with open(temp, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
     temp.replace(path)
-
     
-# DANH MỤC SẢN PHẨM QUÊ MÌNH NGHĨA HÀNH
-# price: Giá bán đề xuất (đồng)
-# market_price: Giá thị trường tham khảo (đồng)
-# Lưu ý: Giá tham khảo dự kiến, cần khảo sát và cập nhật tại địa phương.
-
-   
-# DANH MỤC SẢN PHẨM QUÊ MÌNH NGHĨA HÀNH
+# Danh mục sản phẩm AgriConnect Nghĩa Hành
 # price: Giá bán đề xuất (đồng)
 # market_price: Giá thị trường tham khảo (đồng)
 # Lưu ý: Giá tham khảo dự kiến, cần khảo sát và cập nhật tại địa phương.
@@ -1231,7 +1224,7 @@ st.markdown("""
 # ================= KẾT THÚC CSS GIAO DIỆN TOÀN WEBSITE =================
 with st.sidebar:
     st.header("🌿 AgriConnect Nghĩa Hành")
-    st.caption("Nền tảng quảng bá và kết nối tiêu thụ nông sản địa phương")
+    st.caption("Nền tảng số hóa truy xuất nguồn gốc và kết nối tiêu thụ nông sản bản địa")
     contact_email = get_secret("CONTACT_EMAIL", "")
     website = get_secret(
         "APP_URL",
@@ -1245,7 +1238,7 @@ with st.sidebar:
         )
     st.markdown(f"🌐 [Website AgriConnect]({website})")
     st.divider()
-    st.caption("Kết nối nhà vườn – Lan tỏa nông sản quê hương.")
+    st.caption("Kết nối nhà vườn – Lan tỏa nông sản bản địa.")
 try:
     farms, lots, diary, preorders = (load(t) for t in ("farms", "lots", "diary", "preorders"))
     trace_error = False
@@ -1278,8 +1271,8 @@ with tabs["📅 Đặt trước"]:
         preorder_page(public_lots, preorders)
 
 with tab_shop:
-    st.subheader("Sản phẩm quê mình")
-    categories = ["Tất cả"] + sorted({p.get("category", "Đặc sản địa phương") for p in products})
+    st.subheader("Sản phẩm Agriconnect Nghĩa Hành")
+    categories = ["Tất cả"] + sorted({p.get("category", "Đặc sản bản địa") for p in products})
     selected_category = st.selectbox("Lọc theo danh mục", categories)
     search = st.text_input("🔎 Tìm sản phẩm", placeholder="Nhập tên sản phẩm...")
     visible = [p for p in products if p.get("active", True) and int(p.get("stock", 0)) > 0]
@@ -1395,7 +1388,7 @@ with tab_ai:
                 from google import genai
                 client = genai.Client(api_key=api_key)
                 catalog = "\n".join([f"{p['name']}: {money(sale_price(p))}/{p['unit']}; tồn kho {p['stock']}; {p['desc']}" for p in products if p.get("active")])
-                system_prompt = ("Bạn là trợ lý tư vấn cửa hàng Quê Mình Nghĩa Hành. Trả lời tiếng Việt thân thiện. "
+                system_prompt = ("Bạn là trợ lý tư vấn AgriConnect Nghĩa Hành. Trả lời tiếng Việt thân thiện. "
                                 "Không bịa giá, tồn kho, chứng nhận, nguồn gốc chi tiết hoặc phí giao hàng. "
                                 "Danh mục hiện tại:\n" + catalog)
                 response = client.models.generate_content(model="gemini-3.5-flash-lite", contents=system_prompt + "\n\nKhách hỏi: " + prompt)
@@ -1403,7 +1396,7 @@ with tab_ai:
             except Exception:
                 answer = "Trợ lý AI đang tạm gián đoạn. Bạn có thể xem sản phẩm hoặc liên hệ người bán."
         else:
-            answer = "Mình là trợ lý Quê Mình Nghĩa Hành 🌿. Bạn hãy xem danh mục sản phẩm, thêm vào giỏ hàng và gửi đơn để người bán xác nhận."
+            answer = "Mình là trợ lý AgriConnect Nghĩa Hành 🌿. Bạn hãy xem danh mục sản phẩm, thêm vào giỏ hàng và gửi đơn để người bán xác nhận."
         st.session_state.ai_messages.append({"role": "assistant", "content": answer})
         st.rerun()
 
@@ -1414,7 +1407,7 @@ with tab_about:
     st.write("**Điểm mới đề xuất:** mỗi lô có mã QR dẫn đến định danh vườn và nhật ký "
              "canh tác; khách đăng ký đặt trước theo lô, trước ngày thu hoạch.")
     st.write("**Nhóm thực hiện:** Trần Thị Mỹ Huyền (nhóm trưởng, lớp 12C11) cùng nhóm "
-             "Lê Thị Mến(11B12)và Trần Thị Mỹ Hằng(10A18). **GVHD:** Ths.Phạm Đình Thích.")
+             "Lê Thị Mến(11B12) và Trần Thị Mỹ Hằng(10A18). **GVHD:** Ths.Phạm Đình Thích.")
     st.subheader("Khởi nghiệp từ sản phẩm quê hương")
     st.write("Nền tảng số giới thiệu nông sản, đặc sản địa phương và kết nối khách hàng với người sản xuất.")
     st.write("Nhóm sản phẩm: trái cây nhà vườn, bánh tráng quê, nông sản chế biến và giỏ quà đặc sản.")
@@ -1481,7 +1474,7 @@ def render_admin_orders(supabase_client=None):
     st.download_button(
         label="📥 Xuất Nhật ký đơn hàng (.CSV) làm minh chứng",
         data=csv_data,
-        file_name=f"Nhat_ky_don_hang_QueMinhNghiaHanh_{datetime.now().strftime('%Y%m%d')}.csv",
+        file_name=f"Nhat_ky_don_hang_AgriConnectNghiaHanh_{datetime.now().strftime('%Y%m%d')}.csv",
         mime="text/csv"
     )
 
@@ -1621,7 +1614,7 @@ with tab_admin:
         else:
             st.markdown("### Cấu hình thông tin cửa hàng")
             st.info("Thông tin nhạy cảm nên đặt trong Streamlit Secrets, không lưu trực tiếp vào mã nguồn.")
-            st.code("""STORE_NAME = "Quê Mình Nghĩa Hành"
+            st.code("""STORE_NAME = "AgriConnect Nghĩa Hành"
 APP_URL = "Địa chỉ web, dùng tạo mã QR"
 SELLER_PHONE = "Số điện thoại WhatsApp dạng quốc tế"
 BANK_NAME = "VietinBank"
