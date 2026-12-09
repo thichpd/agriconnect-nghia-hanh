@@ -1650,7 +1650,7 @@ with tab_admin:
             st.info("Thông tin nhạy cảm nên đặt trong Streamlit Secrets, không lưu trực tiếp vào mã nguồn.")
             st.code("""STORE_NAME = "AgriConnect Nghĩa Hành"
 APP_URL = "Địa chỉ web, dùng tạo mã QR"
-SELLER_PHONE = "Số điện thoại WhatsApp dạng quốc tế"
+SELLER_PHONE = "Số điện thoại zalo của người bán"
 BANK_NAME = "VietinBank"
 BANK_ACCOUNT = "Số tài khoản"
 BANK_OWNER = "Tên chủ tài khoản"
