@@ -1058,10 +1058,17 @@ st.markdown("""
 with st.sidebar:
     st.header("🌿 AgriConnect Nghĩa Hành")
     st.caption("Nền tảng quảng bá và kết nối tiêu thụ nông sản địa phương")
-    st.write(f"☎️ {seller_phone or 'Liên hệ người bán để xác nhận'}")
+    contact_email = get_secret("CONTACT_EMAIL", "")
+    website = get_secret(
+        "APP_URL",
+        "https://queminhnghiahanh.streamlit.app"
+    )
+    st.write(f"☎️ {seller_phone or '0773570637'}")
+    if contact_email:
+        st.markdown(f"📧 [Email liên hệ](mailto:{contact_email})")
+    st.markdown(f"🌐 [Website AgriConnect]({website})")
     st.divider()
-    st.caption("Giá, mùa vụ và tình trạng hàng cần được nhóm cập nhật theo khảo sát thực tế.")
-
+    st.caption("Kết nối nhà vườn – Lan tỏa nông sản quê hương.")
 try:
     farms, lots, diary, preorders = (load(t) for t in ("farms", "lots", "diary", "preorders"))
     trace_error = False
