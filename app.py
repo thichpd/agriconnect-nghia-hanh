@@ -1061,7 +1061,7 @@ with st.sidebar:
     contact_email = get_secret("CONTACT_EMAIL", "")
     website = get_secret(
         "APP_URL",
-        "https://queminhnghiahanh.streamlit.app"
+        "https://agriconnectnghiahanh.streamlit.app"
     )
     st.write(f"☎️ {seller_phone or '0773570637'}")
     if contact_email:
