@@ -143,13 +143,13 @@ SEED_PRODUCTS = [
     },
     {
         "id": "combo_qua",
-        "name": "Giỏ quà đặc sản Nghĩa Hành",
+        "name": "Tứ Quê Hương",
         "category": "Quà quê",
         "unit": "giỏ",
         "price": 320000,
         "market_price": 350000,
         "image": "gio_qua_que.jpg",
-        "desc": "Giỏ quà kết hợp các đặc sản địa phương theo nhu cầu khách hàng.",
+        "desc": "Tứ quê hương-Bộ quà tặng văn hóa và đặt sản bản địa Nghĩa Hành",
         "stock": 10,
         "active": True
     },
