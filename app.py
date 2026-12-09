@@ -1360,7 +1360,7 @@ with tab_order:
                     st.link_button("Mở Zalo gửi đơn", "https://zalo.me/" + digits, type="primary")
                     st.caption("Zalo không tự điền nội dung. Bấm biểu tượng sao chép ở khung dưới, rồi dán vào Zalo.")
                     st.code(order_text, language=None)
-                    else:
+                else:
                     st.link_button("Mở SMS", "sms:?body=" + urllib.parse.quote(order_text))
                 if payment == "Chuyển khoản ngân hàng":
                     st.markdown("#### Thông tin chuyển khoản")
