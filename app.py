@@ -798,31 +798,205 @@ def admin_lots(farms, lots):
         st.warning("Thêm APP_URL vào Secrets để tạo mã QR.")
 
 
+def update_diary_record(record_id, changes):
+    """Cập nhật nhật ký và kiểm tra Supabase thực sự cho phép ghi."""
+    db = supabase_client()
+    if db:
+        result = (db.table("diary").update(changes)
+                  .eq("id", record_id).select("id").execute())
+        if not result.data:
+            raise PermissionError(
+                "Supabase không cập nhật bản ghi. Kiểm tra quyền UPDATE trong RLS "
+                "và xác nhận mã nhật ký còn tồn tại."
+            )
+        return
+
+    rows = read_local("diary")
+    found = False
+    for row in rows:
+        if row.get("id") == record_id:
+            row.update(changes)
+            found = True
+            break
+    if not found:
+        raise ValueError("Không tìm thấy nhật ký trong data/diary.json.")
+    write_local("diary", rows)
+
+
+def delete_diary_record(record_id):
+    """Xóa nhật ký và kiểm tra kết quả; không báo thành công giả."""
+    db = supabase_client()
+    if db:
+        result = (db.table("diary").delete()
+                  .eq("id", record_id).select("id").execute())
+        if not result.data:
+            raise PermissionError(
+                "Supabase không xóa bản ghi. Kiểm tra quyền DELETE trong RLS "
+                "và xác nhận mã nhật ký còn tồn tại."
+            )
+        return
+
+    rows = read_local("diary")
+    kept = [row for row in rows if row.get("id") != record_id]
+    if len(kept) == len(rows):
+        raise ValueError("Không tìm thấy nhật ký trong data/diary.json.")
+    write_local("diary", kept)
+
+
 def admin_diary(lots, diary):
+    st.subheader("📒 Quản lý nhật ký canh tác")
     if not lots:
         st.info("Hãy tạo lô trước.")
         return
+
     by_lot = {x["id"]: x for x in lots}
-    lot_id = st.selectbox("Lô", list(by_lot), format_func=lambda i: lot_label(by_lot[i]),
-                          key="diary_lot")
-    with st.form("diary", clear_on_submit=True):
-        done_on = st.date_input("Ngày thực hiện", value=now().date(),
-                                max_value=now().date(), format="DD/MM/YYYY")
-        activity = st.selectbox("Công việc", ACTIVITIES)
-        detail = st.text_area("Chi tiết (vật tư, liều lượng, thời gian cách ly...) *")
-        author = st.text_input("Người ghi *")
-        if st.form_submit_button("Ghi nhật ký"):
+    lot_id = st.selectbox(
+        "Chọn lô nông sản", list(by_lot),
+        format_func=lambda i: lot_label(by_lot[i]), key="diary_lot"
+    )
+
+    # Thêm nhật ký mới
+    with st.expander("➕ Thêm nhật ký canh tác", expanded=False):
+        with st.form("diary_add_form", clear_on_submit=True):
+            done_on = st.date_input(
+                "Ngày thực hiện", value=now().date(),
+                max_value=now().date(), format="DD/MM/YYYY", key="diary_add_date"
+            )
+            activity = st.selectbox(
+                "Công việc", ACTIVITIES, key="diary_add_activity"
+            )
+            detail = st.text_area(
+                "Chi tiết (vật tư, liều lượng, thời gian cách ly...) *",
+                key="diary_add_detail"
+            )
+            author = st.text_input("Người ghi *", key="diary_add_author")
+            submitted = st.form_submit_button("Ghi nhật ký", type="primary")
+
+        if submitted:
             if detail.strip() and author.strip():
-                insert("diary", {"id": new_id("NK"), "lot_id": lot_id,
-                                 "done_on": done_on.isoformat(), "activity": activity,
-                                 "detail": detail.strip(), "author": author.strip(),
-                                 "recorded_at": now().isoformat(timespec="seconds")})
+                new_record = {
+                    "id": new_id("NK"), "lot_id": lot_id,
+                    "done_on": done_on.isoformat(), "activity": activity,
+                    "detail": detail.strip(), "author": author.strip(),
+                    "recorded_at": now().isoformat(timespec="seconds")
+                }
+                try:
+                    insert("diary", new_record)
+                    st.success(f"Đã thêm nhật ký {new_record['id']}.")
+                    st.rerun()
+                except Exception as e:
+                    st.error(f"Không thêm được nhật ký: {e}")
+            else:
+                st.error("Cần nhập đầy đủ chi tiết và người ghi.")
+
+    rows = [d for d in diary if d.get("lot_id") == lot_id]
+    st.markdown("### 📋 Nhật ký của lô")
+    if not rows:
+        st.info("Lô này chưa có nhật ký.")
+        return
+
+    # Biểu mẫu sửa bản ghi được chọn
+    editing_id = st.session_state.get("editing_diary_id")
+    editing_record = next((d for d in rows if d.get("id") == editing_id), None)
+    if editing_id and editing_record:
+        st.info(f"✏️ Đang chỉnh sửa nhật ký {editing_id}")
+        try:
+            old_date = date.fromisoformat(str(editing_record.get("done_on", ""))[:10])
+        except (TypeError, ValueError):
+            old_date = now().date()
+        old_activity = editing_record.get("activity", ACTIVITIES[0])
+        activity_index = ACTIVITIES.index(old_activity) if old_activity in ACTIVITIES else 0
+
+        with st.form(f"diary_edit_form_{editing_id}"):
+            edit_date = st.date_input(
+                "Ngày thực hiện", value=old_date,
+                max_value=now().date(), format="DD/MM/YYYY",
+                key=f"diary_edit_date_{editing_id}"
+            )
+            edit_activity = st.selectbox(
+                "Công việc", ACTIVITIES, index=activity_index,
+                key=f"diary_edit_activity_{editing_id}"
+            )
+            edit_detail = st.text_area(
+                "Chi tiết *", value=editing_record.get("detail", ""),
+                key=f"diary_edit_detail_{editing_id}"
+            )
+            edit_author = st.text_input(
+                "Người ghi *", value=editing_record.get("author", ""),
+                key=f"diary_edit_author_{editing_id}"
+            )
+            save_col, cancel_col = st.columns(2)
+            save = save_col.form_submit_button("💾 Lưu thay đổi", type="primary")
+            cancel = cancel_col.form_submit_button("Hủy sửa")
+
+        if save:
+            if edit_detail.strip() and edit_author.strip():
+                try:
+                    update_diary_record(editing_id, {
+                        "done_on": edit_date.isoformat(),
+                        "activity": edit_activity,
+                        "detail": edit_detail.strip(),
+                        "author": edit_author.strip(),
+                        "edited_at": now().isoformat(timespec="seconds")
+                    })
+                    st.session_state.pop("editing_diary_id", None)
+                    st.success("Đã cập nhật nhật ký.")
+                    st.rerun()
+                except Exception as e:
+                    st.error(f"Không sửa được nhật ký: {e}")
+            else:
+                st.error("Vui lòng nhập đầy đủ chi tiết và người ghi.")
+
+        if cancel:
+            st.session_state.pop("editing_diary_id", None)
+            st.rerun()
+    elif editing_id:
+        st.session_state.pop("editing_diary_id", None)
+
+    # Hiển thị từng nhật ký với nút thao tác riêng
+    for record in rows:
+        record_id = record.get("id", "")
+        with st.container(border=True):
+            st.write(f"**Mã nhật ký:** {record_id}")
+            st.write(f"**Ngày thực hiện:** {record.get('done_on', '')}")
+            st.write(f"**Công việc:** {record.get('activity', '')}")
+            st.write(f"**Chi tiết:** {record.get('detail', '')}")
+            st.write(f"**Người ghi:** {record.get('author', '')}")
+            if record.get("edited_at"):
+                st.caption(f"Lần chỉnh sửa gần nhất: {record['edited_at']}")
+
+            edit_col, delete_col = st.columns(2)
+            if edit_col.button("✏️ Sửa", key=f"diary_edit_btn_{record_id}"):
+                st.session_state.editing_diary_id = record_id
+                st.session_state.pop("confirm_delete_diary", None)
                 st.rerun()
-            st.error("Cần nhập chi tiết và người ghi.")
-    st.caption("Nhật ký không sửa/xóa trên web. Nếu sai, thêm một dòng 'Đính chính'.")
-    rows = [d for d in diary if d["lot_id"] == lot_id]
-    if rows:
-        st.dataframe(pd.DataFrame(rows), hide_index=True)
+            if delete_col.button("🗑️ Xóa", key=f"diary_delete_btn_{record_id}"):
+                st.session_state.confirm_delete_diary = record_id
+                st.session_state.pop("editing_diary_id", None)
+                st.rerun()
+
+            if st.session_state.get("confirm_delete_diary") == record_id:
+                st.warning(
+                    f"Bạn có chắc chắn muốn xóa nhật ký {record_id}? "
+                    "Thao tác này không thể hoàn tác."
+                )
+                yes_col, no_col = st.columns(2)
+                if yes_col.button(
+                    "Xác nhận xóa", key=f"diary_confirm_yes_{record_id}",
+                    type="primary"
+                ):
+                    try:
+                        delete_diary_record(record_id)
+                        st.session_state.pop("confirm_delete_diary", None)
+                        st.success(f"Đã xóa nhật ký {record_id}.")
+                        st.rerun()
+                    except Exception as e:
+                        st.error(f"Không xóa được nhật ký: {e}")
+                if no_col.button(
+                    "Không xóa", key=f"diary_confirm_no_{record_id}"
+                ):
+                    st.session_state.pop("confirm_delete_diary", None)
+                    st.rerun()
 
 
 def admin_preorders(orders):
