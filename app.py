@@ -1564,16 +1564,12 @@ with tab_admin:
                     else:
                         st.error(backend)
             st.markdown("### Danh sách sản phẩm")
-                        st.markdown("### Danh sách sản phẩm")
-
+                    
             for p in admin_products:
                 row = st.columns([3, 1, 1, 1, 1])
-
                 row[0].write(f"**{p['name']}** · {p['category']}")
                 row[1].write(money(p["price"]))
-
                 is_active = bool(p.get("active", True))
-
                 row[2].write("🟢 Đang hiện" if is_active else "🔴 Đang ẩn")
 
                 # NÚT ẨN / HIỆN SẢN PHẨM
