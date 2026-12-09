@@ -1564,19 +1564,55 @@ with tab_admin:
                     else:
                         st.error(backend)
             st.markdown("### Danh sách sản phẩm")
+                        st.markdown("### Danh sách sản phẩm")
+
             for p in admin_products:
-                row = st.columns([3, 1, 1, 1])
+                row = st.columns([3, 1, 1, 1, 1])
+
                 row[0].write(f"**{p['name']}** · {p['category']}")
                 row[1].write(money(p["price"]))
-                row[2].write("Đang bán" if p.get("active") else "Đang ẩn")
-                if row[3].button("Xóa", key=f"admin_delete_{p['id']}"):
+
+                is_active = bool(p.get("active", True))
+
+                row[2].write("🟢 Đang hiện" if is_active else "🔴 Đang ẩn")
+
+                # NÚT ẨN / HIỆN SẢN PHẨM
+                button_label = "🙈 Ẩn" if is_active else "👁️ Hiện"
+
+                if row[3].button(
+                    button_label,
+                    key=f"toggle_product_{p['id']}"
+                ):
+                    updated_product = dict(p)
+                    updated_product["active"] = not is_active
+
+                    ok, msg = save_product(updated_product)
+
+                    if ok:
+                        st.success(
+                            f"Đã {'ẩn' if is_active else 'hiện'} sản phẩm {p['name']}."
+                        )
+                        st.rerun()
+                    else:
+                        st.error(msg)
+
+                # NÚT XÓA SẢN PHẨM
+                if row[4].button(
+                    "🗑️ Xóa",
+                    key=f"admin_delete_{p['id']}"
+                ):
                     ok, msg = delete_product(p["id"])
+
                     if ok:
                         st.success(f"Đã xóa {p['name']}.")
                         st.rerun()
                     else:
                         st.error(msg)
-            st.caption("Để tạm ngừng bán, hãy chọn sản phẩm trong biểu mẫu và bỏ chọn 'Hiển thị / đang bán' thay vì xóa.")
+
+            st.caption(
+                "Sản phẩm đang ẩn sẽ không xuất hiện ở trang mua hàng. "
+                "Có thể bấm Hiện để mở bán trở lại."
+            )
         elif admin_section == "Đơn hàng":
             st.markdown("### Đơn hàng khách đặt")
             if admin_orders:
