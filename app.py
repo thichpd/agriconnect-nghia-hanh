@@ -4,6 +4,7 @@ import json
 import uuid
 import io
 import urllib.parse
+import urllib.request
 from datetime import date, datetime
 from zoneinfo import ZoneInfo
 from pathlib import Path
@@ -33,6 +34,18 @@ def get_secret(key, default=""):
         return st.secrets.get(key, default)
     except Exception:
         return os.getenv(key, default)
+
+def notify_telegram(text):
+    token = get_secret("TELEGRAM_BOT_TOKEN", "")
+    chat_id = get_secret("TELEGRAM_CHAT_ID", "")
+    if not token or not chat_id:
+        return
+    try:
+        data = urllib.parse.urlencode({"chat_id": chat_id, "text": text[:3500]}).encode()
+        urllib.request.urlopen(urllib.request.Request(
+            f"https://api.telegram.org/bot{token}/sendMessage", data=data), timeout=5)
+    except Exception:
+        pass
 
 def money(value):
     return f"{int(value):,}đ".replace(",", ".")
@@ -609,6 +622,9 @@ def preorder_page(lots, orders):
                  "address": address.strip(), "quantity": int(qty),
                  "price": lot["price"], "status": "Mới"}
         insert("preorders", order)
+        notify_telegram(f"📅 ĐẶT TRƯỚC MỚI {order['id']}\nLô: {lot_id}\n{name}: {qty} {unit}\n"
+                        f"Tạm tính: {money(qty * lot['price'])}\nKhách: {order['customer']} - {digits}\n"
+                        f"Địa chỉ: {order['address']}")
         st.session_state.receipt = (
             f"Phiếu đặt trước {order['id']}\nLô: {lot_id}\n{name}: {qty} {unit}\n"
             f"Tạm tính: {money(qty * lot['price'])}\nKhách: {order['customer']} - {digits}")
@@ -1352,16 +1368,16 @@ with tab_order:
                          "phone": phone.strip(), "address": address.strip(), "note": note.strip(), "payment": payment,
                          "items": items, "total": order_total, "status": "Mới", "order_text": order_text}
                 durable = save_order(order)
+                notify_telegram("🛒 ĐƠN MỚI " + order_id + "\n" + order_text)
                 st.session_state.last_order_text = order_text
                 st.success(f"Đã tạo đơn {order_id}. Người bán cần xác nhận đơn và tồn kho.")
                 st.text_area("Nội dung đơn hàng", order_text, height=200)
                 digits = "".join(ch for ch in seller_phone if ch.isdigit())
                 if digits:
                     st.link_button("Mở Zalo gửi đơn", "https://zalo.me/" + digits, type="primary")
-                    st.caption("Zalo không tự điền nội dung. Bấm biểu tượng sao chép ở khung dưới, rồi dán vào Zalo.")
-                    st.code(order_text, language=None)
+                    st.caption(f"Đơn {order_id} đã được ghi nhận. Người bán sẽ liên hệ xác nhận. Bạn có thể bấm nút Zalo để nhắn thêm, nhớ gửi kèm mã đơn.")
                 else:
-                    st.link_button("Mở SMS", "sms:?body=" + urllib.parse.quote(order_text))
+                    st.caption(f"Đơn {order_id} đã được ghi nhận. Người bán sẽ liên hệ xác nhận qua số điện thoại bạn đã nhập.")
                 if payment == "Chuyển khoản ngân hàng":
                     st.markdown("#### Thông tin chuyển khoản")
                     if bank_name and bank_account:
