@@ -1357,8 +1357,10 @@ with tab_order:
                 st.text_area("Nội dung đơn hàng", order_text, height=200)
                 digits = "".join(ch for ch in seller_phone if ch.isdigit())
                 if digits:
-                    st.link_button("Gửi đơn qua WhatsApp", "https://wa.me/" + digits + "?text=" + urllib.parse.quote(order_text), type="primary")
-                else:
+                    st.link_button("Mở Zalo gửi đơn", "https://zalo.me/" + digits, type="primary")
+                    st.caption("Zalo không tự điền nội dung. Bấm biểu tượng sao chép ở khung dưới, rồi dán vào Zalo.")
+                    st.code(order_text, language=None)
+                    else:
                     st.link_button("Mở SMS", "sms:?body=" + urllib.parse.quote(order_text))
                 if payment == "Chuyển khoản ngân hàng":
                     st.markdown("#### Thông tin chuyển khoản")
