@@ -333,8 +333,8 @@ def load_products():
             # Seed only the first time the products table is empty.
             sb.table("products").insert(SEED_PRODUCTS).execute()
             return SEED_PRODUCTS.copy()
-        except Exception:
-            st.warning("Chưa đọc được bảng products trên Supabase. Tạm dùng dữ liệu cục bộ.")
+        except Exception as e:
+            st.warning(f"Chưa đọc được bảng products trên Supabase: {e}")
     rows = safe_read_json(PRODUCTS_FILE, None)
     if rows is None:
         rows = SEED_PRODUCTS.copy()
