@@ -101,7 +101,7 @@ SEED_PRODUCTS = [
         "unit": "kg",
         "price": 40000,
         "market_price": 45000,
-        "image": "buoi_da_xanh.png",
+        "image": "buoi_da_xanh.jpg",
         "desc": "Bưởi da xanh từ nhà vườn Nghĩa Hành, vị ngọt thanh.",
         "stock": 20,
         "active": True
