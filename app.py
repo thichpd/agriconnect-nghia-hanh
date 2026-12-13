@@ -44,18 +44,10 @@ def notify_telegram(text):
         data = urllib.parse.urlencode({"chat_id": chat_id, "text": text[:3500]}).encode()
         urllib.request.urlopen(urllib.request.Request(
             f"https://api.telegram.org/bot{token}/sendMessage", data=data), timeout=5)
-    def notify_telegram(text):
-    token = get_secret("TELEGRAM_BOT_TOKEN", "")
-    chat_id = get_secret("TELEGRAM_CHAT_ID", "")
-    if not token or not chat_id:
-        return
-    try:
-        data = urllib.parse.urlencode({"chat_id": chat_id, "text": text[:3500]}).encode()
-        urllib.request.urlopen(urllib.request.Request(
-            f"https://api.telegram.org/bot{token}/sendMessage", data=data), timeout=5)
     except Exception as e:
         detail = e.read().decode() if hasattr(e, "read") else str(e)
         st.warning(f"Telegram lỗi: {detail}")
+
 def money(value):
     return f"{int(value):,}đ".replace(",", ".")
 
