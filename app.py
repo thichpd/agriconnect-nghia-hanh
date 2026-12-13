@@ -80,7 +80,7 @@ SEED_PRODUCTS = [
         "image": "banh_trang_day.png",
         "desc": "Bánh tráng dày truyền thống Nghĩa Hành, phù hợp cuốn hoặc nướng.",
         "stock": 0,
-        "active": Fale
+        "active": False
     },
     {
         "id": "bt_mong",
@@ -92,7 +92,7 @@ SEED_PRODUCTS = [
         "image": "banh_trang_mong.jpg",
         "desc": "Bánh tráng mỏng truyền thống, thích hợp cuốn ram và các món ăn quê.",
         "stock": 0,
-        "active": Fale
+        "active": False
     },
     {
         "id": "buoi",
@@ -140,7 +140,7 @@ SEED_PRODUCTS = [
         "image": "hat_sen_kho.jpg",
         "desc": "Hạt sen sấy khô, tiện lợi, dễ bảo quản và sử dụng.",
         "stock": 0,
-        "active": Fale
+        "active": False
     },
     {
         "id": "sau_rieng",
@@ -164,7 +164,7 @@ SEED_PRODUCTS = [
         "image": "gio_qua_que.jpg",
         "desc": "Tứ quê hương-Bộ quà tặng văn hóa và đặt sản bản địa Nghĩa Hành",
         "stock": 10,
-        "active": True
+        "active": False
     },
     {
         "id": "chanh_huong",
@@ -188,7 +188,7 @@ SEED_PRODUCTS = [
         "image": "chanh_tuoi.jpg",
         "desc": "Chanh tươi, dùng pha nước giải khát và chế biến món ăn.",
         "stock": 30,
-        "active": True
+        "active": False
     },
     {
         "id": "dau_den",
@@ -200,7 +200,7 @@ SEED_PRODUCTS = [
         "image": "dau_den.jpg",
         "desc": "Đậu đen quê, hạt chắc, thích hợp nấu chè và nấu nước.",
         "stock": 30,
-        "active": True
+        "active": False
     },
     {
         "id": "dau_do",
@@ -212,7 +212,7 @@ SEED_PRODUCTS = [
         "image": "dau_do.jpg",
         "desc": "Đậu đỏ chọn lọc, thích hợp nấu chè và chế biến thực phẩm.",
         "stock": 30,
-        "active": True
+        "active": False
     },
     {
         "id": "dau_phung_ep",
@@ -224,7 +224,7 @@ SEED_PRODUCTS = [
         "image": "dau_phung_ep_nguyen_chat.jpg",
         "desc": "Dầu phụng ép nguyên chất từ đậu phụng, dùng trong chế biến món ăn.",
         "stock": 30,
-        "active": True
+        "active": False
     },
     {
         "id": "dau_phung",
@@ -236,7 +236,7 @@ SEED_PRODUCTS = [
         "image": "dau_phung.jpg",
         "desc": "Đậu phụng quê, phù hợp rang, luộc hoặc chế biến món ăn.",
         "stock": 30,
-        "active": True
+        "active": False
     },
     {
         "id": "dau_xanh",
@@ -248,7 +248,7 @@ SEED_PRODUCTS = [
         "image": "dau_xanh.jpg",
         "desc": "Đậu xanh quê, thích hợp nấu chè, cháo và xôi.",
         "stock": 30,
-        "active": True
+        "active": False
     },
     {
         "id": "ga_vuon",
@@ -260,7 +260,7 @@ SEED_PRODUCTS = [
         "image": "ga_vuon.jpg",
         "desc": "Gà vườn nuôi thả, thịt chắc, thích hợp luộc, hấp và nướng.",
         "stock": 30,
-        "active": Fale
+        "active": False
     },
     {
         "id": "hat_sen_kho",
@@ -272,7 +272,7 @@ SEED_PRODUCTS = [
         "image": "hat_sen_kho.jpg",
         "desc": "Hạt sen khô, phù hợp nấu chè, hầm và chế biến thực phẩm.",
         "stock": 20,
-        "active": Fale
+        "active": False
     },
     {
         "id": "khoai_lang",
@@ -284,7 +284,7 @@ SEED_PRODUCTS = [
         "image": "khoai lang.jpg",
         "desc": "Khoai lang quê, thích hợp luộc, hấp hoặc nướng.",
         "stock": 30,
-        "active": Fale
+        "active": False
     },
     {
         "id": "mit",
@@ -296,7 +296,7 @@ SEED_PRODUCTS = [
         "image": "mit.jpg",
         "desc": "Mít vườn quê, thơm ngọt, thu hoạch theo mùa.",
         "stock": 30,
-        "active": Fale
+        "active": False
     },
     {
         "id": "nam_rom",
@@ -308,7 +308,7 @@ SEED_PRODUCTS = [
         "image": "nam_rom.jpg",
         "desc": "Nấm rơm tươi, thích hợp xào, kho và nấu canh.",
         "stock": 20,
-        "active": Fale
+        "active": False
     }
 ]
 def supabase_client():
