@@ -76,11 +76,11 @@ SEED_PRODUCTS = [
         "category": "Bánh tráng",
         "unit": "xấp",
         "price": 0,
-        "market_price": 18000,
+        "market_price": 0,
         "image": "banh_trang_day.png",
         "desc": "Bánh tráng dày truyền thống Nghĩa Hành, phù hợp cuốn hoặc nướng.",
-        "stock": 30,
-        "active": True
+        "stock": 0,
+        "active": Fale
     },
     {
         "id": "bt_mong",
@@ -88,11 +88,11 @@ SEED_PRODUCTS = [
         "category": "Bánh tráng",
         "unit": "xấp",
         "price": 0,
-        "market_price": 15000,
+        "market_price": 0,
         "image": "banh_trang_mong.jpg",
         "desc": "Bánh tráng mỏng truyền thống, thích hợp cuốn ram và các món ăn quê.",
-        "stock": 30,
-        "active": True
+        "stock": 0,
+        "active": Fale
     },
     {
         "id": "buoi",
@@ -136,11 +136,11 @@ SEED_PRODUCTS = [
         "category": "Nông sản chế biến",
         "unit": "gói",
         "price": 0,
-        "market_price": 45000,
+        "market_price": 0,
         "image": "hat_sen_kho.jpg",
         "desc": "Hạt sen sấy khô, tiện lợi, dễ bảo quản và sử dụng.",
-        "stock": 20,
-        "active": True
+        "stock": 0,
+        "active": Fale
     },
     {
         "id": "sau_rieng",
@@ -159,7 +159,7 @@ SEED_PRODUCTS = [
         "name": "Tứ Quê Hương",
         "category": "Quà quê",
         "unit": "giỏ",
-        "price": 0,
+        "price": 320000,
         "market_price": 350000,
         "image": "gio_qua_que.jpg",
         "desc": "Tứ quê hương-Bộ quà tặng văn hóa và đặt sản bản địa Nghĩa Hành",
@@ -260,7 +260,7 @@ SEED_PRODUCTS = [
         "image": "ga_vuon.jpg",
         "desc": "Gà vườn nuôi thả, thịt chắc, thích hợp luộc, hấp và nướng.",
         "stock": 30,
-        "active": True
+        "active": Fale
     },
     {
         "id": "hat_sen_kho",
@@ -272,7 +272,7 @@ SEED_PRODUCTS = [
         "image": "hat_sen_kho.jpg",
         "desc": "Hạt sen khô, phù hợp nấu chè, hầm và chế biến thực phẩm.",
         "stock": 20,
-        "active": True
+        "active": Fale
     },
     {
         "id": "khoai_lang",
@@ -284,7 +284,7 @@ SEED_PRODUCTS = [
         "image": "khoai lang.jpg",
         "desc": "Khoai lang quê, thích hợp luộc, hấp hoặc nướng.",
         "stock": 30,
-        "active": True
+        "active": Fale
     },
     {
         "id": "mit",
@@ -296,7 +296,7 @@ SEED_PRODUCTS = [
         "image": "mit.jpg",
         "desc": "Mít vườn quê, thơm ngọt, thu hoạch theo mùa.",
         "stock": 30,
-        "active": True
+        "active": Fale
     },
     {
         "id": "nam_rom",
@@ -308,7 +308,7 @@ SEED_PRODUCTS = [
         "image": "nam_rom.jpg",
         "desc": "Nấm rơm tươi, thích hợp xào, kho và nấu canh.",
         "stock": 20,
-        "active": True
+        "active": Fale
     }
 ]
 def supabase_client():
