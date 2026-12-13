@@ -103,7 +103,7 @@ SEED_PRODUCTS = [
         "market_price": 45000,
         "image": "buoi_da_xanh.jpg",
         "desc": "Bưởi da xanh từ nhà vườn Nghĩa Hành, vị ngọt thanh.",
-        "stock": 200,
+        "stock": 20,
         "active": True
     },
     {
@@ -115,7 +115,7 @@ SEED_PRODUCTS = [
         "market_price": 35000,
         "image": "chom_chom.jpg",
         "desc": "Chôm chôm tươi ngon, thu hoạch theo mùa.",
-        "stock": 200,
+        "stock": 20,
         "active": True
     },
     {
@@ -127,7 +127,7 @@ SEED_PRODUCTS = [
         "market_price": 30000,
         "image": "chuoi_ngu.jpg",
         "desc": "Chuối ngự quê Nghĩa Hành, thơm ngon, thích hợp làm quà.",
-        "stock": 200,
+        "stock": 20,
         "active": True
     },
     {
