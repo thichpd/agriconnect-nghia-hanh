@@ -243,7 +243,7 @@ SEED_PRODUCTS = [
         "name": "Đậu xanh",
         "category": "Đặc sản địa phương",
         "unit": "kg",
-        "price": 0
+        "price": 0,
         "market_price": 42000,
         "image": "dau_xanh.jpg",
         "desc": "Đậu xanh quê, thích hợp nấu chè, cháo và xôi.",
