@@ -454,7 +454,7 @@ def upload_product_image(uploaded, product_id):
     return str(dest.relative_to(ASSET_DIR)).replace("\\", "/")
 
 # ===== TRUY XUẤT NGUỒN GỐC & ĐẶT TRƯỚC (bổ sung theo thẩm định) =====
-TRACE_PRODUCTS = {"chuoi_ngu": ("Chuối ngự", "nải"), "buoi_da_xanh": ("Bưởi da xanh", "kg")}
+TRACE_PRODUCTS = {"chuoi_ngu": ("Chuối ngự", "kg"), "buoi_da_xanh": ("Bưởi da xanh", "kg"), "chom_chom": ("chôm chôm", "kg"),}
 ACTIVITIES = ["Làm đất / trồng", "Tưới nước", "Bón phân", "Phòng trừ sâu bệnh",
               "Tỉa cành / chăm sóc", "Thu hoạch", "Đính chính"]
 ORDER_STATUS = ["Mới", "Đã xác nhận", "Đã giao", "Đã hủy"]
